@@ -49,7 +49,7 @@ function AgentCard() {
         AI sales adviser · online now
       </div>
       <h2 className="mt-3 font-display text-3xl leading-tight">Talk to our sales adviser — instantly</h2>
-      <p className="mt-2 text-sm text-primary-foreground/80">Ask about prices, availability, floor plans or the payment plan. Answers in seconds, 24/7, in your language.</p>
+      <p className="mt-2 text-sm text-primary-foreground/80">Ask about prices, availability, floor plans or the payment plan. Answers in seconds, 24/7, in your language, and books appointments for you.</p>
       <div id="ai-call-agent" data-testid="ai-call-agent" className="mt-5">
         <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
           <label className="block text-xs uppercase tracking-wider text-primary-foreground/70">Name<input type="text" name="name" autoComplete="name" data-call-name required className="mt-1 w-full rounded-sm border border-gold/40 bg-forest/60 px-3 py-2.5 text-sm text-primary-foreground placeholder:text-primary-foreground/40 focus:border-gold focus:outline-hidden aria-[invalid=true]:border-red-400" /></label>
