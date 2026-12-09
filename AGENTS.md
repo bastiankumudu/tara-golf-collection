@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## AI Call Agent widget
+- The third-party voice agent widget mounts in the `#ai-call-agent` container inside the hero card on `/` — the most prominent spot for visitors; keep it there.
