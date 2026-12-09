@@ -180,7 +180,17 @@ a.rounded-sm {
   box-shadow: 0 0 0 3px var(--gold);
 }
 
+.parallax-media {
+  transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.12);
+  transform-origin: center;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   #ai-call-agent input, .site-control, a.rounded-sm { transition: none; }
+  .parallax-media {
+    transform: none;
+    will-change: auto;
+  }
 }

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Phone, Mic, Check, MessageCircle, Download, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -40,10 +41,71 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+function useParallax() {
+  useEffect(() => {
+    const elements = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]"));
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+
+    const reset = () => {
+      elements.forEach((element) => element.style.setProperty("--parallax-y", "0px"));
+    };
+
+    const update = () => {
+      frame = 0;
+      if (reducedMotion.matches) {
+        reset();
+        return;
+      }
+
+      elements.forEach((element) => {
+        const container = element.parentElement;
+        if (!container) return;
+        const rect = container.getBoundingClientRect();
+        if (rect.bottom < -100 || rect.top > window.innerHeight + 100) return;
+
+        const speed = Number(element.dataset["parallaxSpeed"] ?? 0.08);
+        const limit = Number(element.dataset["parallaxLimit"] ?? 48);
+        const distance = window.innerHeight / 2 - (rect.top + rect.height / 2);
+        const offset = Math.max(-limit, Math.min(limit, distance * speed));
+        element.style.setProperty("--parallax-y", `${offset.toFixed(2)}px`);
+      });
+    };
+
+    const requestUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    const handleMotionPreference = () => {
+      reset();
+      requestUpdate();
+    };
+
+    update();
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+    reducedMotion.addEventListener("change", handleMotionPreference);
+
+    return () => {
+      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("resize", requestUpdate);
+      reducedMotion.removeEventListener("change", handleMotionPreference);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+}
+
+function ParallaxImage({ src, alt, className, speed = 0.08 }: { src: string; alt: string; className: string; speed?: number }) {
+  return (
+    <div className={`overflow-hidden ${className}`}>
+      <img src={src} alt={alt} loading="lazy" data-parallax data-parallax-speed={speed} className="parallax-media h-full w-full object-cover" />
+    </div>
+  );
+}
+
 /** The AI Call Agent widget mounts inside #ai-call-agent (see AGENTS.md). */
 function AgentCard() {
   return (
-    <div id="talk-to-agent" className="w-full max-w-md rounded-md border border-gold/40 bg-forest/85 p-6 text-primary-foreground shadow-2xl backdrop-blur-md">
+    <div id="talk-to-agent" className="w-full max-w-md rounded-xl border border-gold/40 bg-forest/85 p-5 text-primary-foreground shadow-2xl backdrop-blur-md sm:p-6">
       <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-gold">
         <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-75" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gold" /></span>
         AI sales adviser · online now
@@ -66,9 +128,11 @@ function AgentCard() {
 }
 
 function Index() {
+  useParallax();
+
   return (
-    <div className="bg-background font-sans text-foreground">
-      <header className="fixed inset-x-4 top-4 z-30 mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-gold/40 bg-forest/95 px-5 py-3 text-primary-foreground shadow-xl backdrop-blur-md md:inset-x-8 md:px-7">
+    <div className="overflow-x-clip bg-background font-sans text-foreground">
+      <header className="fixed inset-x-3 top-3 z-30 mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-gold/40 bg-forest/95 px-4 py-3 text-primary-foreground shadow-xl backdrop-blur-md sm:inset-x-4 sm:top-4 sm:px-5 md:inset-x-8 md:px-7">
         <a href="#home" aria-label="Taraf home" className="shrink-0 font-display text-2xl">TARAF</a>
         <nav aria-label="Main menu" className="flex min-w-0 items-center gap-1">
           <details className="relative lg:hidden">
@@ -84,18 +148,18 @@ function Index() {
               <Button key={id} asChild variant="ghost" className="rounded-full text-primary-foreground hover:bg-primary-foreground/10 hover:text-gold"><a href={`#${id}`}>{label}</a></Button>
             ))}
           </div>
-          <Button asChild className="rounded-full bg-gold text-forest hover:bg-gold hover:brightness-110"><a href="#talk-to-agent" title="Talk to our Advisor today"><Phone className="h-4 w-4" /><span>Talk to an adviser</span></a></Button>
+          <Button asChild className="size-9 shrink-0 rounded-full bg-gold p-0 text-forest hover:bg-gold hover:brightness-110 sm:size-auto sm:px-4"><a href="#talk-to-agent" aria-label="Talk to an adviser" title="Talk to our Advisor today"><Phone className="h-4 w-4" /><span className="hidden sm:inline">Talk to an adviser</span></a></Button>
         </nav>
       </header>
 
-      <section id="home" className="relative min-h-screen overflow-hidden">
-        <img src={HERO} alt="Terra Golf Collection villas on the golf course" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
-        <div className="absolute inset-0 bg-linear-to-r from-forest/90 via-forest/60 to-forest/20" />
-        <div className="relative mx-auto grid min-h-screen max-w-7xl items-center gap-10 px-6 pb-16 pt-28 md:px-12 lg:grid-cols-[1fr_auto]">
-          <div className="max-w-2xl text-primary-foreground">
-            <p className="text-sm uppercase tracking-[0.3em] text-gold">Jumeirah Golf Estates · Dubai</p>
-            <h1 className="mt-4 font-display text-6xl leading-none md:text-7xl">Taraf Terra Golf Collection</h1>
-            <p className="mt-6 text-lg text-primary-foreground/85">A limited collection of 84 exquisite luxury villas and townhouses seamlessly integrated into the lush, rolling greens of the prestigious Jumeirah Golf Estates.</p>
+      <section id="home" className="relative min-h-[100svh] overflow-hidden">
+        <img src={HERO} alt="Terra Golf Collection villas on the golf course" data-parallax data-parallax-speed="0.14" data-parallax-limit="72" className="parallax-media absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
+        <div className="absolute inset-0 bg-linear-to-b from-forest/85 via-forest/55 to-forest/80 sm:bg-linear-to-r sm:from-forest/90 sm:via-forest/60 sm:to-forest/20" />
+        <div className="relative mx-auto grid min-h-[100svh] max-w-7xl items-center gap-10 px-5 pb-14 pt-24 sm:px-6 sm:pb-16 sm:pt-28 md:px-12 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0 max-w-2xl text-primary-foreground">
+            <p className="text-xs uppercase tracking-[0.22em] text-gold sm:text-sm sm:tracking-[0.3em]">Jumeirah Golf Estates · Dubai</p>
+            <h1 className="mt-4 font-display text-5xl leading-none sm:text-6xl md:text-7xl">Taraf Terra Golf Collection</h1>
+            <p className="mt-6 text-base text-primary-foreground/85 sm:text-lg">A limited collection of 84 exquisite luxury villas and townhouses seamlessly integrated into the lush, rolling greens of the prestigious Jumeirah Golf Estates.</p>
             <p className="mt-4 text-gold">From AED 7.2M · 60/40 plan · Handover Q2 2027</p>
             <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-primary-foreground/20 pt-6 sm:grid-cols-4">
               {[["Starting price", "AED 7.2M"], ["Payment plan", "60 / 40"], ["Handover", "Q2 2027"], ["Golden Visa", "Eligible*"]].map(([k, v]) => (
@@ -107,14 +171,14 @@ function Index() {
         </div>
       </section>
 
-      <section id="overview" className="mx-auto max-w-7xl px-6 py-24 md:px-12">
+      <section id="overview" className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20 md:px-12 md:py-24">
         <p className="text-sm uppercase tracking-[0.3em] text-gold">Overview</p>
-        <h2 className="mt-3 max-w-3xl font-display text-5xl">Townhouses & villas in <em>Jumeirah Golf Estates</em></h2>
+        <h2 className="mt-3 max-w-3xl font-display text-4xl sm:text-5xl">Townhouses & villas in <em>Jumeirah Golf Estates</em></h2>
         <p className="mt-5 max-w-2xl text-muted-foreground">This exclusive residential enclave brings contemporary luxury into harmony with nature. Every residence features views of the sprawling verdant golf course.</p>
-        <div className="mt-14 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-8 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4">
           {features.map(([t, d, img], i) => (
-            <article key={t}>
-              <img src={img} alt={t} loading="lazy" className="aspect-[4/5] w-full rounded-sm object-cover" />
+            <article key={t} className="min-w-0">
+              <ParallaxImage src={img} alt={t} className="aspect-[4/5] w-full rounded-sm" />
               <p className="mt-4 font-display text-gold">0{i + 1}</p>
               <h3 className="font-display text-2xl">{t}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{d}</p>
@@ -123,14 +187,14 @@ function Index() {
         </div>
       </section>
 
-      <section id="residences" className="bg-forest py-24 text-primary-foreground">
-        <div className="mx-auto max-w-7xl px-6 md:px-12">
+      <section id="residences" className="bg-forest py-16 text-primary-foreground sm:py-20 md:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-12">
           <p className="text-sm uppercase tracking-[0.3em] text-gold">Floor plans & prices</p>
-          <h2 className="mt-3 font-display text-5xl">Choose your <em>residence</em></h2>
-          <div className="mt-12 grid gap-8 md:grid-cols-3">
+          <h2 className="mt-3 font-display text-4xl sm:text-5xl">Choose your <em>residence</em></h2>
+          <div className="mt-10 grid gap-8 sm:mt-12 md:grid-cols-3">
             {units.map(([t, sq, price, img]) => (
-              <article key={t} className="overflow-hidden rounded-sm bg-primary-foreground/5">
-                <img src={img} alt={t} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+              <article key={t} className="min-w-0 overflow-hidden rounded-sm bg-primary-foreground/5">
+                <ParallaxImage src={img} alt={t} className="aspect-[4/3] w-full" speed={0.06} />
                 <div className="p-6">
                   <span className="text-xs uppercase tracking-wider text-gold">Available</span>
                   <h3 className="mt-2 font-display text-2xl">{t}</h3>
@@ -145,57 +209,57 @@ function Index() {
         </div>
       </section>
 
-      <section id="gallery" className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        <h2 className="font-display text-5xl">Life at <em>Terra Golf Collection</em></h2>
-        <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {gallery.map((g) => <img key={g} src={g} alt="Terra Golf Collection" loading="lazy" className="aspect-square w-full rounded-sm object-cover" />)}
+      <section id="gallery" className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20 md:px-12 md:py-24">
+        <h2 className="font-display text-4xl sm:text-5xl">Life at <em>Terra Golf Collection</em></h2>
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+          {gallery.map((g, index) => <ParallaxImage key={g} src={g} alt={`Terra Golf Collection residence view ${index + 1}`} className="aspect-square w-full rounded-sm" speed={0.05} />)}
         </div>
       </section>
 
-      <section id="payment-plan" className="bg-secondary py-24">
-        <div className="mx-auto grid max-w-7xl gap-12 px-6 md:px-12 lg:grid-cols-2">
+      <section id="payment-plan" className="bg-secondary py-16 sm:py-20 md:py-24">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 md:px-12 lg:grid-cols-2 lg:gap-12">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-gold">Payment plan</p>
-            <h2 className="mt-3 font-display text-5xl">Secure your residence with <em>just 10% down</em></h2>
+            <h2 className="mt-3 font-display text-4xl sm:text-5xl">Secure your residence with <em>just 10% down</em></h2>
             <p className="mt-5 text-muted-foreground">A flexible milestone payment plan designed to provide maximum financial agility throughout construction.</p>
-            <div className="mt-8 rounded-sm border border-border bg-background p-6 text-sm">
+            <div className="mt-8 rounded-sm border border-border bg-background p-4 text-sm sm:p-6">
               {[["6 Bedroom Townhouses from", "AED 7,200,000"], ["DLD registration fee (4%)", "AED 288,000"], ["Price plus DLD fee", "AED 7,488,000"]].map(([k, v]) => (
-                <div key={k} className="flex justify-between border-b border-border py-2 last:border-0"><span>{k}</span><strong>{v}</strong></div>
+                <div key={k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-2 last:border-0"><span className="min-w-0">{k}</span><strong className="whitespace-nowrap text-right">{v}</strong></div>
               ))}
             </div>
           </div>
           <ol className="grid gap-4">
             {[["10%", "Down payment", "On booking", "AED 720,000"], ["50%", "During construction", "Until Q2 2027", "AED 3,600,000"], ["40%", "Upon handover", "Q2 2027", "AED 2,880,000"]].map(([p, t, w, a]) => (
-              <li key={t} className="flex items-center gap-6 rounded-sm bg-background p-6">
-                <span className="font-display text-5xl text-gold">{p}</span>
-                <div className="flex-1"><h3 className="font-medium">{t}</h3><p className="text-sm text-muted-foreground">{w}</p></div>
-                <span className="font-display text-xl">{a}</span>
+              <li key={t} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1 rounded-sm bg-background p-4 sm:flex sm:gap-6 sm:p-6">
+                <span className="row-span-2 font-display text-4xl text-gold sm:text-5xl">{p}</span>
+                <div className="min-w-0 sm:flex-1"><h3 className="font-medium">{t}</h3><p className="text-sm text-muted-foreground">{w}</p></div>
+                <span className="col-start-2 font-display text-lg sm:col-start-auto sm:text-xl">{a}</span>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section id="amenities" className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-24 md:px-12 lg:grid-cols-2">
-        <img src={gallery[2]} alt="Terra Golf Collection amenities, artist's impression" loading="lazy" className="aspect-[4/3] w-full rounded-sm object-cover" />
-        <div>
+      <section id="amenities" className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:px-6 sm:py-20 md:px-12 md:py-24 lg:grid-cols-2 lg:gap-12">
+        <ParallaxImage src={gallery[2] ?? gallery[0]!} alt="Terra Golf Collection amenities, artist's impression" className="aspect-[4/3] w-full rounded-sm" />
+        <div className="min-w-0">
           <p className="text-sm uppercase tracking-[0.3em] text-gold">Amenities</p>
-          <h2 className="mt-3 font-display text-5xl">Resort-inspired leisure</h2>
+          <h2 className="mt-3 font-display text-4xl sm:text-5xl">Resort-inspired leisure</h2>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {amenities.map((a) => <li key={a} className="flex items-center gap-2"><Check className="h-4 w-4 text-gold" />{a}</li>)}
           </ul>
         </div>
       </section>
 
-      <section className="bg-forest py-20 text-center text-primary-foreground">
-        <h2 className="font-display text-5xl">Questions? Our adviser is on the line.</h2>
+      <section className="bg-forest px-5 py-16 text-center text-primary-foreground sm:px-6 sm:py-20">
+        <h2 className="font-display text-4xl sm:text-5xl">Questions? Our adviser is on the line.</h2>
         <p className="mx-auto mt-4 max-w-xl text-primary-foreground/75">Prices, availability, the brochure or a video tour — just ask.</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <a href="#talk-to-agent" className="inline-flex items-center gap-2 rounded-sm bg-gold px-6 py-3 font-medium text-forest"><Mic className="h-5 w-5" /> Talk to the AI adviser</a>
-          <a href="https://wa.me/971508770544?text=Hello%2C%20I%20am%20interested%20in%20Terra%20Golf%20Collection." className="inline-flex items-center gap-2 rounded-sm border border-gold/60 px-6 py-3"><MessageCircle className="h-5 w-5" /> Chat on WhatsApp</a>
-          <a href="#talk-to-agent" className="inline-flex items-center gap-2 rounded-sm border border-gold/60 px-6 py-3"><Download className="h-5 w-5" /> Request the brochure</a>
+        <div className="mx-auto mt-8 flex max-w-sm flex-col justify-center gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:gap-4">
+          <a href="#talk-to-agent" className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 font-medium text-forest"><Mic className="h-5 w-5 shrink-0" /> Talk to the AI adviser</a>
+          <a href="https://wa.me/971508770544?text=Hello%2C%20I%20am%20interested%20in%20Terra%20Golf%20Collection." className="inline-flex items-center justify-center gap-2 rounded-xl border border-gold/60 px-6 py-3"><MessageCircle className="h-5 w-5 shrink-0" /> Chat on WhatsApp</a>
+          <a href="#talk-to-agent" className="inline-flex items-center justify-center gap-2 rounded-xl border border-gold/60 px-6 py-3"><Download className="h-5 w-5 shrink-0" /> Request the brochure</a>
         </div>
-        <p className="mt-16 text-xs text-primary-foreground/50">*Golden Visa eligibility subject to UAE regulations. Images are artist's impressions.</p>
+        <p className="mx-auto mt-12 max-w-xl text-xs text-primary-foreground/50 sm:mt-16">*Golden Visa eligibility subject to UAE regulations. Images are artist's impressions.</p>
       </section>
     </div>
   );
