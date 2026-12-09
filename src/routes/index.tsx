@@ -49,11 +49,16 @@ function AgentCard() {
       </div>
       <h2 className="mt-3 font-display text-3xl leading-tight">Talk to our sales adviser — instantly</h2>
       <p className="mt-2 text-sm text-primary-foreground/80">Ask about prices, availability, floor plans or the payment plan. Answers in seconds, 24/7, in your language.</p>
-      <div id="ai-call-agent" data-testid="ai-call-agent" className="mt-5 min-h-24 rounded-sm border border-dashed border-gold/50 p-4">
-        <button type="button" className="flex w-full items-center justify-center gap-2 rounded-sm bg-gold px-5 py-3.5 font-medium text-forest transition hover:brightness-110">
-          <Mic className="h-5 w-5" /> Start a call with the adviser
-        </button>
-        <p className="mt-2 text-center text-xs text-primary-foreground/60">Voice agent widget loads here</p>
+      <div id="ai-call-agent" data-testid="ai-call-agent" className="mt-5">
+        <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+          <label className="block text-xs uppercase tracking-wider text-primary-foreground/70">Name<input type="text" name="name" autoComplete="name" data-call-name required className="mt-1 w-full rounded-sm border border-gold/40 bg-forest/60 px-3 py-2.5 text-sm text-primary-foreground placeholder:text-primary-foreground/40 focus:border-gold focus:outline-hidden aria-[invalid=true]:border-red-400" /></label>
+          <label className="block text-xs uppercase tracking-wider text-primary-foreground/70">Email<input type="email" name="email" autoComplete="email" data-call-email required className="mt-1 w-full rounded-sm border border-gold/40 bg-forest/60 px-3 py-2.5 text-sm text-primary-foreground placeholder:text-primary-foreground/40 focus:border-gold focus:outline-hidden aria-[invalid=true]:border-red-400" /></label>
+          <label className="block text-xs uppercase tracking-wider text-primary-foreground/70">Phone<input type="tel" name="phone" autoComplete="tel" placeholder="+971 50 123 4567" data-call-phone required className="mt-1 w-full rounded-sm border border-gold/40 bg-forest/60 px-3 py-2.5 text-sm text-primary-foreground placeholder:text-primary-foreground/40 focus:border-gold focus:outline-hidden aria-[invalid=true]:border-red-400" /></label>
+          <button type="button" data-call-button className="flex w-full items-center justify-center gap-2 rounded-sm bg-gold px-5 py-3.5 font-medium text-forest transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+            <Mic className="h-5 w-5" /> Call the adviser now
+          </button>
+          <p className="text-center text-xs text-primary-foreground/60">Talk in your browser — allow microphone access when asked.</p>
+        </form>
       </div>
     </div>
   );
