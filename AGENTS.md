@@ -34,3 +34,6 @@ use the editor.
 
 ## Deployment
 - Select Nitro's Netlify preset only when `NETLIFY=true` and publish `dist`; this generates Netlify SSR functions while preserving Lovable's deployment target elsewhere.
+
+## Page navigation
+- Keep the floating navigation linked to section anchors and the existing adviser card; this preserves the widget's visitor-detail collection before a call.

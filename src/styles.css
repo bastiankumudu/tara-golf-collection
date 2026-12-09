@@ -160,3 +160,27 @@
     color: var(--color-foreground);
   }
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
+section[id], #talk-to-agent {
+  scroll-margin-top: 6rem;
+}
+
+#ai-call-agent input,
+.site-control,
+a.rounded-sm {
+  border-radius: 0.75rem;
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+#ai-call-agent input:focus-visible {
+  box-shadow: 0 0 0 3px var(--gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #ai-call-agent input, .site-control, a.rounded-sm { transition: none; }
+}

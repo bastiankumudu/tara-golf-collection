@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Phone, Mic, Check, MessageCircle, Download } from "lucide-react";
+import { Phone, Mic, Check, MessageCircle, Download, Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const B = "https://taraf.salescentre.com/_vercel/image?url=";
 const wf = (id: string) =>
@@ -54,9 +55,9 @@ function AgentCard() {
           <label className="block text-xs uppercase tracking-wider text-primary-foreground/70">Name<input type="text" name="name" autoComplete="name" data-call-name required className="mt-1 w-full rounded-sm border border-gold/40 bg-forest/60 px-3 py-2.5 text-sm text-primary-foreground placeholder:text-primary-foreground/40 focus:border-gold focus:outline-hidden aria-[invalid=true]:border-red-400" /></label>
           <label className="block text-xs uppercase tracking-wider text-primary-foreground/70">Email<input type="email" name="email" autoComplete="email" data-call-email required className="mt-1 w-full rounded-sm border border-gold/40 bg-forest/60 px-3 py-2.5 text-sm text-primary-foreground placeholder:text-primary-foreground/40 focus:border-gold focus:outline-hidden aria-[invalid=true]:border-red-400" /></label>
           <label className="block text-xs uppercase tracking-wider text-primary-foreground/70">Phone<input type="tel" name="phone" autoComplete="tel" placeholder="+971 50 123 4567" data-call-phone required className="mt-1 w-full rounded-sm border border-gold/40 bg-forest/60 px-3 py-2.5 text-sm text-primary-foreground placeholder:text-primary-foreground/40 focus:border-gold focus:outline-hidden aria-[invalid=true]:border-red-400" /></label>
-          <button type="button" data-call-button className="flex w-full items-center justify-center gap-2 rounded-sm bg-gold px-5 py-3.5 font-medium text-forest transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+          <Button type="button" data-call-button className="site-control flex h-auto w-full items-center justify-center gap-2 rounded-xl bg-gold px-5 py-3.5 font-medium text-forest transition hover:bg-gold hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
             <Mic className="h-5 w-5" /> Call the adviser now
-          </button>
+          </Button>
           <p className="text-center text-xs text-primary-foreground/60">Talk in your browser — allow microphone access when asked.</p>
         </form>
       </div>
@@ -67,12 +68,27 @@ function AgentCard() {
 function Index() {
   return (
     <div className="bg-background font-sans text-foreground">
-      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 text-primary-foreground md:px-12">
-        <span className="font-display text-2xl tracking-[0.3em]">TARAF</span>
-        <a href="#talk-to-agent" className="flex items-center gap-2 rounded-sm border border-gold/60 px-4 py-2 text-sm hover:bg-gold hover:text-forest"><Phone className="h-4 w-4" /> Talk to an adviser</a>
+      <header className="fixed inset-x-4 top-4 z-30 mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border border-gold/40 bg-forest/95 px-5 py-3 text-primary-foreground shadow-xl backdrop-blur-md md:inset-x-8 md:px-7">
+        <a href="#home" aria-label="Taraf home" className="shrink-0 font-display text-2xl">TARAF</a>
+        <nav aria-label="Main menu" className="flex min-w-0 items-center gap-1">
+          <details className="relative lg:hidden">
+            <summary aria-label="Open navigation menu" title="Navigation menu" className="flex size-9 cursor-pointer list-none items-center justify-center rounded-full text-primary-foreground hover:bg-primary-foreground/10 [&::-webkit-details-marker]:hidden"><Menu className="size-5" /></summary>
+            <div className="absolute right-0 top-12 flex w-48 flex-col rounded-md border border-gold/40 bg-forest p-2">
+              {[["Overview", "overview"], ["Residences", "residences"], ["Gallery", "gallery"], ["Payment plan", "payment-plan"], ["Amenities", "amenities"]].map(([label, id]) => (
+                <Button key={id} asChild variant="ghost" className="justify-start text-primary-foreground hover:bg-primary-foreground/10 hover:text-gold"><a href={`#${id}`} onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); }}>{label}</a></Button>
+              ))}
+            </div>
+          </details>
+          <div className="hidden items-center gap-1 lg:flex">
+            {[["Overview", "overview"], ["Residences", "residences"], ["Gallery", "gallery"], ["Payment plan", "payment-plan"], ["Amenities", "amenities"]].map(([label, id]) => (
+              <Button key={id} asChild variant="ghost" className="rounded-full text-primary-foreground hover:bg-primary-foreground/10 hover:text-gold"><a href={`#${id}`}>{label}</a></Button>
+            ))}
+          </div>
+          <Button asChild className="rounded-full bg-gold text-forest hover:bg-gold hover:brightness-110"><a href="#talk-to-agent" title="Talk to our Advisor today"><Phone className="h-4 w-4" /><span>Talk to an adviser</span></a></Button>
+        </nav>
       </header>
 
-      <section className="relative min-h-screen overflow-hidden">
+      <section id="home" className="relative min-h-screen overflow-hidden">
         <img src={HERO} alt="Terra Golf Collection villas on the golf course" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
         <div className="absolute inset-0 bg-linear-to-r from-forest/90 via-forest/60 to-forest/20" />
         <div className="relative mx-auto grid min-h-screen max-w-7xl items-center gap-10 px-6 pb-16 pt-28 md:px-12 lg:grid-cols-[1fr_auto]">
@@ -91,7 +107,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-24 md:px-12">
+      <section id="overview" className="mx-auto max-w-7xl px-6 py-24 md:px-12">
         <p className="text-sm uppercase tracking-[0.3em] text-gold">Overview</p>
         <h2 className="mt-3 max-w-3xl font-display text-5xl">Townhouses & villas in <em>Jumeirah Golf Estates</em></h2>
         <p className="mt-5 max-w-2xl text-muted-foreground">This exclusive residential enclave brings contemporary luxury into harmony with nature. Every residence features views of the sprawling verdant golf course.</p>
@@ -107,7 +123,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="bg-forest py-24 text-primary-foreground">
+      <section id="residences" className="bg-forest py-24 text-primary-foreground">
         <div className="mx-auto max-w-7xl px-6 md:px-12">
           <p className="text-sm uppercase tracking-[0.3em] text-gold">Floor plans & prices</p>
           <h2 className="mt-3 font-display text-5xl">Choose your <em>residence</em></h2>
@@ -121,7 +137,7 @@ function Index() {
                   <p className="text-sm text-primary-foreground/70">From {sq} sq ft</p>
                   <p className="mt-4 font-display text-3xl">AED {price}</p>
                   <p className="text-xs text-primary-foreground/60">Excl. 4% DLD fee · Golden Visa eligible*</p>
-                  <a href="#talk-to-agent" className="mt-5 inline-flex items-center gap-2 text-sm text-gold hover:underline"><Phone className="h-4 w-4" /> Ask the adviser about this unit</a>
+                  <Button asChild variant="link" className="mt-5 h-auto whitespace-normal px-0 text-gold"><a href="#talk-to-agent"><Phone className="h-4 w-4" /> Talk to our Advisor today</a></Button>
                 </div>
               </article>
             ))}
@@ -129,14 +145,14 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-24 md:px-12">
+      <section id="gallery" className="mx-auto max-w-7xl px-6 py-24 md:px-12">
         <h2 className="font-display text-5xl">Life at <em>Terra Golf Collection</em></h2>
         <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
           {gallery.map((g) => <img key={g} src={g} alt="Terra Golf Collection" loading="lazy" className="aspect-square w-full rounded-sm object-cover" />)}
         </div>
       </section>
 
-      <section className="bg-secondary py-24">
+      <section id="payment-plan" className="bg-secondary py-24">
         <div className="mx-auto grid max-w-7xl gap-12 px-6 md:px-12 lg:grid-cols-2">
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-gold">Payment plan</p>
@@ -160,7 +176,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-24 md:px-12 lg:grid-cols-2">
+      <section id="amenities" className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-24 md:px-12 lg:grid-cols-2">
         <img src={gallery[2]} alt="Terra Golf Collection amenities, artist's impression" loading="lazy" className="aspect-[4/3] w-full rounded-sm object-cover" />
         <div>
           <p className="text-sm uppercase tracking-[0.3em] text-gold">Amenities</p>
