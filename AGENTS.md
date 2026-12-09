@@ -31,3 +31,6 @@ use the editor.
 
 ## AI Call Agent widget
 - The third-party voice agent widget mounts in the `#ai-call-agent` container inside the hero card on `/` — the most prominent spot for visitors; keep it there.
+
+## Deployment
+- Select Nitro's Netlify preset only when `NETLIFY=true` and publish `dist`; this generates Netlify SSR functions while preserving Lovable's deployment target elsewhere.

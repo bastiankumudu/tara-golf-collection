@@ -24,3 +24,16 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Deploy on Netlify
+
+Connect this repository to Netlify and deploy the latest commit. The included
+`netlify.toml` sets the build command to `bun run build` and the publish directory
+to `dist` (not `dist/client`). The Netlify build environment selects Nitro's
+`netlify` preset, which also generates the server function needed to render pages.
+Do not deploy only the static assets or add a single-page-app redirect.
+
+If Netlify still shows `dist/client`, change the site's publish directory to
+`dist`, ensure the base directory is the repository root, and redeploy the latest
+commit. Authorize the resulting HTTPS Netlify domain with RinGo before testing
+the AI call button.
