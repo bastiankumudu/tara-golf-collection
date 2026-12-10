@@ -180,6 +180,31 @@ a.rounded-sm {
   box-shadow: 0 0 0 3px var(--gold);
 }
 
+/* Round call button in the floating navigation: pulsing ring + phone wiggle on hover */
+.call-ring {
+  animation: call-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes call-ring {
+  0% { transform: scale(1); opacity: 0.5; }
+  70% { transform: scale(1.5); opacity: 0; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.call-toggle:hover .call-icon,
+.call-toggle:focus-visible .call-icon {
+  animation: call-wiggle 900ms ease-in-out;
+}
+
+@keyframes call-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(-16deg); }
+  30% { transform: rotate(12deg); }
+  45% { transform: rotate(-8deg); }
+  60% { transform: rotate(6deg); }
+  75% { transform: rotate(-3deg); }
+}
+
 .parallax-media {
   transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.12);
   transform-origin: center;
@@ -189,6 +214,9 @@ a.rounded-sm {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   #ai-call-agent input, .site-control, a.rounded-sm { transition: none; }
+  .call-ring { animation: none; opacity: 0; }
+  .call-toggle:hover .call-icon,
+  .call-toggle:focus-visible .call-icon { animation: none; }
   .parallax-media {
     transform: none;
     will-change: auto;

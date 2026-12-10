@@ -148,7 +148,13 @@ function Index() {
               <Button key={id} asChild variant="ghost" className="rounded-full text-primary-foreground hover:bg-primary-foreground/10 hover:text-gold"><a href={`#${id}`}>{label}</a></Button>
             ))}
           </div>
-          <Button asChild className="size-9 shrink-0 rounded-full bg-gold p-0 text-forest hover:bg-gold hover:brightness-110 sm:size-auto sm:px-4"><a href="#talk-to-agent" aria-label="Talk to an adviser" title="Talk to our Advisor today"><Phone className="h-4 w-4" /><span className="hidden sm:inline">Talk to an adviser</span></a></Button>
+          <span className="relative flex shrink-0 items-center">
+            <span aria-hidden className="call-ring pointer-events-none absolute inset-0 rounded-full bg-gold/45" />
+            <a href="#talk-to-agent" aria-label="Talk to our sales team, available 24/7" title="Talk to our Advisor today" className="call-toggle group relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-gold text-forest shadow-lg shadow-gold/25 transition-[width,background-color,box-shadow] duration-500 ease-out hover:w-44 hover:brightness-110 focus-visible:w-44 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold">
+              <Phone className="call-icon h-5 w-5 shrink-0" />
+              <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-medium opacity-0 transition-[max-width,opacity,margin] duration-500 ease-out group-hover:ml-2.5 group-hover:max-w-36 group-hover:opacity-100 group-focus-visible:ml-2.5 group-focus-visible:max-w-36 group-focus-visible:opacity-100">Sales Team 24/7</span>
+            </a>
+          </span>
         </nav>
       </header>
 
