@@ -37,3 +37,4 @@ use the editor.
 
 ## Page navigation
 - Keep the floating navigation linked to section anchors and the existing adviser card; this preserves the widget's visitor-detail collection before a call.
+- `AdviserCallForm` keeps the `data-call-button` enabled and blocks clicks in the capture phase until `src/lib/call-form.ts` validation passes; field required/optional/off comes from the widget's public config (all required as fallback).
